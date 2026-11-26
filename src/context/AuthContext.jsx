@@ -60,13 +60,28 @@ export function AuthProvider({ children }) {
       email: emailFor(code),
       password,
     });
-    if (error) throw new Error("Wrong ID or password");
-    const { data: prof } = await supabase
+    if (error) {
+      console.error("Login error:", error);
+      throw new Error(
+        error.message === "Invalid login credentials"
+          ? "Wrong ID or password"
+          : error.message, // e.g. "Email not confirmed"
+      );
+    }
+    const { data: prof, error: pe } = await supabase
       .from("profiles")
       .select("role")
       .eq("id", data.user.id)
       .single();
-    if (expectedRole && prof?.role !== expectedRole) {
+    if (pe || !prof) {
+      await supabase.auth.signOut();
+      throw new Error(
+        "Login OK, but no profile found for this user. (" +
+          (pe?.message || "no row") +
+          ")",
+      );
+    }
+    if (expectedRole && prof.role !== expectedRole) {
       await supabase.auth.signOut();
       throw new Error(
         expectedRole === "admin"

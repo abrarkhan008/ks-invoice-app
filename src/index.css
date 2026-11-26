@@ -33,3 +33,12 @@ body {
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .page-in { animation: rise .35s ease both; }
 h1, h2, h3 { font-family: "Playfair Display", Georgia, serif; letter-spacing: -0.01em; }
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.gold-btn {
+  background-image: linear-gradient(110deg, #b8923f 0%, #f0d58a 25%, #b8923f 50%, #f0d58a 75%, #b8923f 100%);
+  background-size: 200% 100%;
+  animation: shimmer 5s linear infinite;
+}

@@ -5,7 +5,7 @@ import { useRealtime } from "../lib/useRealtime.js";
 import { Avatar, Card, PageTitle } from "../components/ui.jsx";
 
 export default function Chat() {
-  const { profile } = useAuth();
+  const { profile, isAdmin } = useAuth();
   const [msgs, setMsgs] = useState([]);
   const [people, setPeople] = useState({});
   const [text, setText] = useState("");
@@ -30,7 +30,12 @@ export default function Chat() {
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth" });
   }, [msgs]);
-
+  const removeMsg = async (id) => {
+    if (!confirm("Delete this message for everyone?")) return;
+    const { error } = await supabase.from("messages").delete().eq("id", id);
+    if (error) return alert(error.message);
+    setMsgs((list) => list.filter((x) => x.id !== id));
+  };
   const send = async (e) => {
     e.preventDefault();
     const body = text.trim();
@@ -91,6 +96,14 @@ export default function Chat() {
                       minute: "2-digit",
                     })}
                   </div>
+                  {isAdmin && (
+                    <button
+                      onClick={() => removeMsg(m.id)}
+                      className="mt-1 text-[10px] font-bold text-rose-400 hover:text-rose-600"
+                    >
+                      🗑 Delete
+                    </button>
+                  )}
                 </div>
               </div>
             );
